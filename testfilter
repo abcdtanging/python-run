@@ -1,0 +1,51 @@
+import pandas as pd
+import re
+
+# ------------------------------------------------------------
+# 1. 清洗 data1.csv
+# ------------------------------------------------------------
+df1 = pd.read_csv('/home/tangyue/python/data1.csv')
+#删除缺失值（第4行 value 缺失）
+df1.dropna(inplace=True)
+#过滤value列中为0的行（第2、5、9行）
+df1 = df1[df1['value'] != 0]    #df1中筛选出value列不等于0的所有行然后将筛选后的结果重新赋值给df1。
+print("data1 清洗后：")
+print(df1)
+print()  #输出一个空行
+df1.to_csv('df1.csv', index=False)
+# ------------------------------------------------------------
+# 2. 清洗 data2.csv
+# ------------------------------------------------------------
+df2 = pd.read_csv('/home/tangyue/python/data2.csv')
+#修改含空格的列名
+df2.rename(columns={'gene name': 'gene_name'}, inplace=True)
+print("data2 清洗后：")
+print(df2)
+print()
+df2.to_csv('df2.csv', index=False)
+# ------------------------------------------------------------
+# 3. 清洗 data3.csv
+# ------------------------------------------------------------
+df3 = pd.read_csv('/home/tangyue/python/data3.csv')
+# 删除缺失值（没有缺失）
+df3.dropna(inplace=True)
+# 过滤数值为 0 的行（此处无数值列，跳过）
+# 清理 content 列：保留中文、英文、数字、常用标点（可根据需要修改）
+def clean_text(text):
+    # 保留汉字、字母、数字、空格、下划线、逗号、句号、分号、冒号、括号、减号、加号
+    pattern = r'[^\u4e00-\u9fa5a-zA-Z0-9\s\.\,\!\?\;\:\_\(\)\-\+]'
+    return re.sub(pattern, '', str(text))
+
+df3['content'] = df3['content'].apply(clean_text)
+print("data3 清洗后：")
+print(df3)
+print()
+df3.to_csv('df3.csv', index=False)
+# ------------------------------------------------------------
+# 4. 合并三个文件（按行拼接）
+# ------------------------------------------------------------
+total_df = pd.concat([df1, df2, df3], ignore_index=True, sort=False)
+total_df.to_csv('total_data.csv', index=False)
+print("合并后的总文件 total_data.csv 已保存，形状：", total_df.shape)
+print("\n总文件前几行：")
+print(total_df.head())
